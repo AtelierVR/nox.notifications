@@ -15,6 +15,8 @@ MonoBehaviour:
   languages:
   - IETF: en-US
     entries:
+    - key: notifications.title
+      value: "Notifications"
     - key: settings.page.notifications.title
       value: "Notification Settings"
     - key: settings.page.notifications.label
@@ -37,6 +39,8 @@ MonoBehaviour:
       value: "Send"
   - IETF: fr-FR
     entries:
+    - key: notifications.title
+      value: "Notifications"
     - key: settings.page.notifications.title
       value: "Paramètres de notification"
     - key: settings.page.notifications.label
