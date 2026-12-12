@@ -9,8 +9,7 @@
         "Nox.Settings",
         "Nox.CCK.Settings",
         "Nox.Controllers",
-        "Nox.UI"
-    ],
+        "Nox.UI"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
