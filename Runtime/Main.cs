@@ -1,6 +1,7 @@
 using Nox.CCK.Language;
 using Nox.CCK.Mods.Cores;
 using Nox.CCK.Mods.Initializers;
+using Nox.CCK.Utils;
 using Nox.Settings;
 using UnityEngine;
 
@@ -56,9 +57,13 @@ namespace Nox.Notifications.Runtime {
 
 			_manager?.Dispose();
 			_manager = null;
+			Taskbar.ClearBadge();
 			Instance = null;
 			CoreAPI  = null;
 		}
+
+		internal static void RefreshTaskbarBadge()
+			=> Instance?._manager?.RefreshBadge();
 
 		// ── INotificationManager delegation ───────────────────────────────────
 

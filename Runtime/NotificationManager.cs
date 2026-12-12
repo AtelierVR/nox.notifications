@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Nox.CCK.Events;
+using Nox.CCK.Notifications;
+using Nox.CCK.Utils;
 using UnityEngine;
 
 namespace Nox.Notifications.Runtime {
@@ -36,6 +38,7 @@ namespace Nox.Notifications.Runtime {
 
 			ScheduleTimeout(notification.Id, notification);
 			OnNotificationPosted?.Invoke(notification);
+			RefreshBadge();
 			Debug.Log($"[Notifications] Posted: id={notification.Id} title=\"{notification.Title}\"");
 			return notification.Id;
 		}
@@ -47,19 +50,29 @@ namespace Nox.Notifications.Runtime {
 		public void Cancel(int id) {
 			if (!_active.Remove(id)) return;
 			OnNotificationCancelled?.Invoke(id);
+			RefreshBadge();
 			Debug.Log($"[Notifications] Cancelled: id={id}");
 		}
 
 		public void CancelAll() {
 			foreach (var id in _active.Keys.ToArray())
 				Cancel(id);
+			RefreshBadge();
+		}
+
+		public void RefreshBadge() {
+			if (!NotificationSettings.Badge) {
+				Taskbar.ClearBadge();
+				return;
+			}
+			Taskbar.SetBadge(_active.Count);
 		}
 
 		// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 		// Querying
 		// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-		public bool IsPosted(int id) 
+		public bool IsPosted(int id)
 			=> _active.ContainsKey(id);
 
 		public INotification[] GetActiveNotifications()

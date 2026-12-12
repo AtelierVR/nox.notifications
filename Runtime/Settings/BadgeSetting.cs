@@ -21,7 +21,9 @@ namespace Nox.Notifications.Runtime.Settings {
 			SetLabelKey($"settings.entry.{string.Join(".", Path)}.label");
 		}
 
-		protected override void OnValueChanged(bool value)
-			=> NotificationSettings.Badge = value;
+		protected override void OnValueChanged(bool value) {
+			NotificationSettings.Badge = value;
+			Main.RefreshTaskbarBadge();
+		}
 	}
 }
