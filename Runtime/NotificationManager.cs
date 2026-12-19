@@ -1,6 +1,6 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
+using Nox.Audio;
 using Nox.CCK.Events;
 using Nox.CCK.Notifications;
 using Nox.CCK.Utils;
@@ -36,11 +36,28 @@ namespace Nox.Notifications.Runtime {
 
 			_active[notification.Id] = notification;
 
-			ScheduleTimeout(notification.Id, notification);
 			OnNotificationPosted?.Invoke(notification);
 			RefreshBadge();
+			PlaySound(notification);
 			Debug.Log($"[Notifications] Posted: id={notification.Id} title=\"{notification.Title}\"");
 			return notification.Id;
+		}
+
+		private static void PlaySound(INotification notification) {
+			if (!NotificationSettings.Enabled || !NotificationSettings.Sound || notification.IsSilent)
+				return;
+
+			var silent = NotificationSettings.DoNotDisturb
+				|| notification.Priority < NotificationPriority.Default;
+
+			var resource = silent
+				? "ui:Audios/feedback/notification_silent.wav"
+				: "ui:Audios/feedback/notification.wav";
+
+			Main.CoreAPI?.ModAPI
+				?.GetMod("audio")
+				?.GetInstance<IAudioAPI>()
+				?.Play(resource, new AudioPlaybackOptions { Channel = "ui" });
 		}
 
 		// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -187,21 +204,6 @@ namespace Nox.Notifications.Runtime {
 			OnNotificationActionInvoked?.Invoke(notification, actionId);
 
 			if (notification.AutoCancel)
-				Cancel(id);
-		}
-
-		private void ScheduleTimeout(int id, INotification notification) {
-			if (notification is not INotificationCompat compat) return;
-			if (compat.TimeoutAfter == null) return;
-
-			// Use a simple fire-and-forget coroutine via UniTask-free approach
-			var timeout = compat.TimeoutAfter.Value;
-			ScheduleCancelAfter(id, timeout);
-		}
-
-		private async void ScheduleCancelAfter(int id, TimeSpan delay) {
-			await System.Threading.Tasks.Task.Delay(delay);
-			if (IsPosted(id))
 				Cancel(id);
 		}
 
